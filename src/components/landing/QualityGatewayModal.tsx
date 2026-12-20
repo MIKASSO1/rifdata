@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { X, Lock, Mail, Building2, User, Eye, EyeOff, ArrowRight, CheckCircle2, RefreshCw } from "lucide-react";
+import { Lock, Mail, Building2, User, Eye, EyeOff, ArrowRight, CheckCircle2, RefreshCw } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 // ─── MASTER PASSWORD — change here to rotate credentials ──────────────────
@@ -12,13 +12,14 @@ type View = "gate" | "otp";
 
 interface Props {
   onClose: () => void;
+  redirectTo?: string | null;
 }
 
 function generateOTP(): string {
   return String(Math.floor(100000 + Math.random() * 900000));
 }
 
-export function QualityGatewayModal({ onClose }: Props) {
+export function QualityGatewayModal({ onClose, redirectTo = "/quality" }: Props) {
   const navigate = useNavigate();
 
   // ── shared ──
@@ -50,16 +51,9 @@ export function QualityGatewayModal({ onClose }: Props) {
     return () => { document.body.style.overflow = ""; };
   }, []);
 
-  // close on Escape
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [onClose]);
-
   const authorize = () => {
     onClose();
-    navigate("/quality");
+    if (redirectTo) navigate(redirectTo);
   };
 
   // ── handlers ──
@@ -131,23 +125,20 @@ export function QualityGatewayModal({ onClose }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Quality Portal Access"
     >
       {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-[#0a0a0a]/45 backdrop-blur-md"
-        onClick={onClose}
-      />
+      <div className="absolute inset-0 bg-[#0a0a0a]/45 backdrop-blur-md" />
 
       {/* Modal container */}
-      <div className="relative z-10 w-full max-w-2xl mx-auto">
+      <div className="relative z-10 w-full max-w-2xl mx-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain rounded-3xl">
         <div className="bg-white/88 backdrop-blur-xl border border-white/25 rounded-3xl shadow-[0_32px_80px_-12px_rgba(10,10,10,0.28)] overflow-hidden">
 
           {/* ── Top bar ── */}
-          <div className="flex items-center justify-between px-8 pt-7 pb-0">
+          <div className="flex items-center justify-between px-5 sm:px-8 pt-5 sm:pt-7 pb-0">
             <div className="flex items-center gap-2.5">
               <div className="h-7 w-7 rounded-lg bg-[#0a0a0a] flex items-center justify-center">
                 <Lock size={13} className="text-white" />
@@ -157,17 +148,11 @@ export function QualityGatewayModal({ onClose }: Props) {
                 <p className="text-sm font-semibold text-[#0a0a0a] leading-none mt-0.5">Quality Intelligence Portal</p>
               </div>
             </div>
-            <button
-              onClick={onClose}
-              className="h-8 w-8 flex items-center justify-center rounded-full border border-[#0a0a0a]/10 bg-[#0a0a0a]/[0.04] text-[#0a0a0a]/50 hover:text-[#0a0a0a] hover:bg-[#0a0a0a]/8 transition-all"
-              aria-label="Close"
-            >
-              <X size={15} />
-            </button>
+            <div className="h-8 w-8" aria-hidden />
           </div>
 
           {/* Confidential notice */}
-          <div className="mx-8 mt-4 rounded-2xl bg-[#0a0a0a]/5 border border-[#0a0a0a]/10 px-4 py-3">
+          <div className="mx-5 sm:mx-8 mt-3 sm:mt-4 rounded-2xl bg-[#0a0a0a]/5 border border-[#0a0a0a]/10 px-4 py-3">
             <p className="text-xs sm:text-sm text-[#0a0a0a]/75 leading-relaxed font-light">
               <span className="font-semibold">This portal contains confidential linguistic deliverables and proprietary QA schemas.</span>
               <br />
@@ -176,12 +161,12 @@ export function QualityGatewayModal({ onClose }: Props) {
           </div>
 
           {/* ── Divider ── */}
-          <div className="mx-8 mt-5 h-px bg-[#0a0a0a]/8" />
+          <div className="mx-5 sm:mx-8 mt-4 sm:mt-5 h-px bg-[#0a0a0a]/8" />
 
 
           {/* ── Body ── */}
           {view === "gate" ? (
-            <div className="px-8 py-6 grid md:grid-cols-2 gap-6">
+            <div className="px-5 sm:px-8 py-4 sm:py-6 grid md:grid-cols-2 gap-5 sm:gap-6">
 
               {/* Panel A — Password */}
               <div className="space-y-4">
@@ -337,8 +322,8 @@ export function QualityGatewayModal({ onClose }: Props) {
           )}
 
           {/* ── Footer note ── */}
-          <div className="px-8 pb-6 pt-2">
-            <p className="text-[10px] font-mono text-[#0a0a0a]/25 tracking-wide text-center">
+          <div className="px-5 sm:px-8 pb-4 sm:pb-6 pt-1 sm:pt-2">
+            <p className="text-[10px] font-mono text-[#0a0a0a]/55 tracking-wide text-center">
               RifData Atlas · Proprietary Intelligence Portal · All access attempts are logged.
             </p>
           </div>

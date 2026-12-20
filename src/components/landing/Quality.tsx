@@ -191,21 +191,15 @@ export const Quality = () => {
               </pre>
             </div>
             <div className="flex justify-end pt-3 pr-1">
-              <a
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
-                  // Open the same quality gateway modal as the header button
-                  const evt = new CustomEvent("rifdata:open-quality-gateway");
-                  window.dispatchEvent(evt);
-                }}
+              <Link
+                to="/quality"
                 className="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-500 transition-colors duration-200 group"
               >
                 json view high-quality schemas
                 <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                 </svg>
-              </a>
+              </Link>
             </div>
           </div>
 
@@ -227,17 +221,13 @@ export const Quality = () => {
 
         {/* الزر اللي كيدي للصفحة الكاملة */}
         <div className="reveal text-center pt-8 border-t border-[#0a0a0a]/10">
-          <button
-            type="button"
-            onClick={() => {
-              const evt = new CustomEvent("rifdata:open-quality-gateway");
-              window.dispatchEvent(evt);
-            }}
+          <Link
+            to="/quality"
             className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-[#0a0a0a] text-[#f5f1ea] font-mono text-xs tracking-[0.22em] uppercase hover:bg-[#0a0a0a]/90 transition-colors"
           >
             View Full 8-Stage Process
             <ArrowRight size={14} />
-          </button>
+          </Link>
         </div>
       </div>
     </section>

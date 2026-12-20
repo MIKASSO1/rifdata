@@ -21,7 +21,7 @@ const buttonVariants = cva(
         // Vibrant blue→purple pill CTA. Arrow icon inside slides right on hover.
         cta: "rounded-full text-white font-semibold bg-[linear-gradient(135deg,hsl(217_91%_55%)_0%,hsl(258_90%_55%)_55%,hsl(280_85%_45%)_100%)] shadow-[0_10px_30px_-8px_hsl(258_90%_55%/0.55)] hover:shadow-[0_14px_36px_-8px_hsl(258_90%_55%/0.7)] transition-all duration-300 hover:scale-[1.03] group-hover:[&_svg]:translate-x-1 hover:[&_svg]:translate-x-1",
         // High-contrast emerald CTA for "Get in Touch"
-        emerald: "rounded-full bg-emerald-500 text-white font-semibold hover:bg-emerald-600 shadow-[0_8px_24px_-8px_hsl(160_84%_39%/0.6)] transition-all duration-300 hover:scale-[1.03]",
+        emerald: "rounded-full bg-[linear-gradient(135deg,#059669_0%,#047857_55%,#065f46_100%)] text-white font-semibold ring-1 ring-emerald-400/50 shadow-[0_0_18px_2px_rgba(16,185,129,0.45),0_10px_28px_-6px_rgba(5,150,105,0.65)] hover:ring-emerald-300/70 hover:shadow-[0_0_28px_6px_rgba(16,185,129,0.6),0_14px_34px_-6px_rgba(5,150,105,0.75)] hover:brightness-110 transition-all duration-300 hover:scale-[1.03]",
       },
       size: {
         default: "h-10 px-4 py-2",
