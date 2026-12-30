@@ -1,10 +1,7 @@
-import { Play, Pause, MapPin, ChevronDown, SlidersHorizontal, Folder, Lock, Mail, Building2, User, Eye, EyeOff, CheckCircle2, ArrowRight } from "lucide-react";
+import { Play, Pause, MapPin, ChevronDown, SlidersHorizontal, Folder } from "lucide-react";
 import { useState, useRef, useEffect, useCallback } from "react";
+import { Link } from "react-router-dom";
 import { JsonHighlight, MUTED_EDITOR_PALETTE } from "@/components/JsonHighlight";
-
-// ─── MASTER PASSWORD — change here to rotate credentials ───────────────────
-const MASTER_PASSWORD = "RifData_QA_2026";
-// ────────────────────────────────────────────────────────────────────────────
 
 type TierKey = "Standard" | "Balanced" | "Gold" | "Platinum";
 type RegionKey = "Ayt_Waryaghel" | "Ibeqquyen" | "Iqerayen" | "Iznasen" | "Gzenaya";
@@ -103,225 +100,11 @@ const TIER_DATA = {
   }
 };
 
-// ─── ACCESS GATEWAY ────────────────────────────────────────────────────────
-
-function AccessGateway({ onAuthorized }: { onAuthorized: () => void }) {
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [passwordError, setPasswordError] = useState(false);
-  const [passwordShake, setPasswordShake] = useState(false);
-
-  const [name, setName] = useState("");
-
-  const [email, setEmail] = useState("");
-  const [company, setCompany] = useState("");
-  const [requestSubmitted, setRequestSubmitted] = useState(false);
-  const [requestLoading, setRequestLoading] = useState(false);
-
-  const handlePasswordSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (password === MASTER_PASSWORD) {
-      onAuthorized();
-    } else {
-      setPasswordError(true);
-      setPasswordShake(true);
-      setTimeout(() => setPasswordShake(false), 600);
-    }
-  };
-
-  const handleRequestSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name.trim() || !email.trim() || !company.trim()) return;
-    setRequestLoading(true);
-    setTimeout(() => {
-      setRequestLoading(false);
-      setRequestSubmitted(true);
-    }, 900);
-  };
-
-  return (
-    <div className="min-h-screen bg-[#f5f1ea] text-[#0a0a0a] flex flex-col pt-24 md:pt-32 pb-20">
-      {/* Header badge */}
-      <div className="mx-auto w-[min(960px,calc(100%-40px))] mb-12">
-        <div className="flex items-center gap-3 font-mono text-[10px] tracking-[0.25em] uppercase text-[#0a0a0a]/45 mb-6">
-          <Lock size={12} className="text-[#0a0a0a]/40" />
-          Restricted Access · Quality Intelligence Portal
-        </div>
-        <h1 className="font-serif-display text-4xl md:text-6xl leading-[1.08] tracking-[-0.02em] text-[#0a0a0a] max-w-3xl">
-          Proprietary Dataset<br />
-          <span className="italic text-[#0a0a0a]/40">Quality Demonstration.</span>
-        </h1>
-        <p className="mt-5 text-base text-[#0a0a0a]/55 font-light max-w-xl leading-relaxed">
-          This portal contains confidential linguistic deliverables and proprietary QA schemas.
-          Access is restricted to authorized partners and verified institutional clients.
-        </p>
-      </div>
-
-      {/* Two-column gateway */}
-      <div className="mx-auto w-[min(960px,calc(100%-40px))] grid md:grid-cols-2 gap-6 md:gap-8">
-
-        {/* ── Panel 1: Direct Password Access ── */}
-        <div className="bg-white border border-[#0a0a0a]/8 rounded-2xl p-8 shadow-[0_4px_24px_-6px_rgba(10,10,10,0.08)]">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="h-8 w-8 rounded-lg bg-[#0a0a0a] flex items-center justify-center">
-              <Lock size={14} className="text-white" />
-            </div>
-            <div>
-              <p className="text-[11px] font-mono tracking-[0.2em] uppercase text-[#0a0a0a]/40">Option A</p>
-              <h2 className="text-base font-semibold text-[#0a0a0a]">Direct Password Access</h2>
-            </div>
-          </div>
-          <p className="text-sm text-[#0a0a0a]/55 font-light mb-6 leading-relaxed">
-            Enter your issued access key to unlock the full quality demonstration environment.
-          </p>
-
-          <form onSubmit={handlePasswordSubmit} className="space-y-4">
-            <div className="relative">
-              <input
-                type={showPassword ? "text" : "password"}
-                value={password}
-                onChange={(e) => { setPassword(e.target.value); setPasswordError(false); }}
-                placeholder="Enter access password"
-                className={`w-full px-4 py-3 rounded-xl border text-sm font-mono bg-[#f5f1ea] text-[#0a0a0a] placeholder:text-[#0a0a0a]/30 outline-none transition-all pr-11
-                  ${passwordError
-                    ? "border-red-400 focus:border-red-500"
-                    : "border-[#0a0a0a]/12 focus:border-[#0a0a0a]/35"
-                  }
-                  ${passwordShake ? "animate-[shake_0.5s_ease-in-out]" : ""}
-                `}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#0a0a0a]/35 hover:text-[#0a0a0a]/70 transition-colors"
-                tabIndex={-1}
-              >
-                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-              </button>
-            </div>
-
-            {passwordError && (
-              <p className="text-xs text-red-500 font-mono">
-                Invalid access key. Please verify and try again.
-              </p>
-            )}
-
-            <button
-              type="submit"
-              className="w-full py-3 rounded-xl bg-[#0a0a0a] text-white text-sm font-medium hover:bg-[#0a0a0a]/85 transition-all flex items-center justify-center gap-2 group"
-            >
-              Unlock Portal
-              <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
-            </button>
-          </form>
-
-          <style>{`
-            @keyframes shake {
-              0%, 100% { transform: translateX(0); }
-              20% { transform: translateX(-6px); }
-              40% { transform: translateX(6px); }
-              60% { transform: translateX(-4px); }
-              80% { transform: translateX(4px); }
-            }
-          `}</style>
-        </div>
-
-        {/* ── Panel 2: Request Institutional Access ── */}
-        <div className="bg-white border border-[#0a0a0a]/8 rounded-2xl p-8 shadow-[0_4px_24px_-6px_rgba(10,10,10,0.08)]">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="h-8 w-8 rounded-lg bg-[#f5f1ea] border border-[#0a0a0a]/10 flex items-center justify-center">
-              <Mail size={14} className="text-[#0a0a0a]" />
-            </div>
-            <div>
-              <p className="text-[11px] font-mono tracking-[0.2em] uppercase text-[#0a0a0a]/55">Option B</p>
-              <h2 className="text-base font-semibold text-[#0a0a0a]">Request Institutional Access</h2>
-            </div>
-          </div>
-          <p className="text-sm text-[#0a0a0a]/75 font-light mb-6 leading-relaxed">
-            New B2B clients — submit your details and we'll dispatch your access key within 2 hours.
-          </p>
-
-          {requestSubmitted ? (
-
-            <div className="flex flex-col items-center justify-center py-8 text-center gap-4">
-              <div className="h-12 w-12 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center">
-                <CheckCircle2 size={22} className="text-emerald-500" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-[#0a0a0a] mb-1">Request Submitted</p>
-                <p className="text-xs text-[#0a0a0a]/55 font-light leading-relaxed max-w-[240px]">
-                  Access request submitted. Our team will dispatch your access key to your corporate email within 2 hours.
-                </p>
-              </div>
-            </div>
-          ) : (
-            <form onSubmit={handleRequestSubmit} className="space-y-3">
-              <div className="relative">
-                <User size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#0a0a0a]/30" />
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Full Name"
-                  required
-                  className="w-full pl-9 pr-4 py-3 rounded-xl border border-[#0a0a0a]/12 text-sm bg-[#f5f1ea] text-[#0a0a0a] placeholder:text-[#0a0a0a]/30 outline-none focus:border-[#0a0a0a]/35 transition-all"
-                />
-              </div>
-              <div className="relative">
-                <Mail size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#0a0a0a]/30" />
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@company.com"
-                  required
-                  className="w-full pl-9 pr-4 py-3 rounded-xl border border-[#0a0a0a]/12 text-sm bg-[#f5f1ea] text-[#0a0a0a] placeholder:text-[#0a0a0a]/30 outline-none focus:border-[#0a0a0a]/35 transition-all"
-                />
-              </div>
-              <div className="relative">
-                <Building2 size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#0a0a0a]/30" />
-                <input
-                  type="text"
-                  value={company}
-                  onChange={(e) => setCompany(e.target.value)}
-                  placeholder="Company Name"
-                  required
-                  className="w-full pl-9 pr-4 py-3 rounded-xl border border-[#0a0a0a]/12 text-sm bg-[#f5f1ea] text-[#0a0a0a] placeholder:text-[#0a0a0a]/30 outline-none focus:border-[#0a0a0a]/35 transition-all"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={requestLoading}
-                className="w-full py-3 rounded-xl border border-[#0a0a0a]/15 text-[#0a0a0a] text-sm font-medium hover:bg-[#0a0a0a]/5 hover:border-[#0a0a0a]/30 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
-              >
-                {requestLoading ? (
-                  <span className="inline-block h-4 w-4 border-2 border-[#0a0a0a]/20 border-t-[#0a0a0a]/60 rounded-full animate-spin" />
-                ) : (
-                  <>
-                    Submit Access Request
-                    <ArrowRight size={14} />
-                  </>
-                )}
-              </button>
-            </form>
-          )}
-        </div>
-      </div>
-
-      {/* Bottom note */}
-      <div className="mx-auto w-[min(960px,calc(100%-40px))] mt-10">
-        <p className="text-[11px] font-mono text-[#0a0a0a]/55 tracking-wide">
-          RifData Atlas · Proprietary Intelligence Portal · All access attempts are logged.
-        </p>
-      </div>
-    </div>
-  );
-}
-
-
 // ─── MAIN QUALITY PAGE ─────────────────────────────────────────────────────
 
-// Auth is now handled by QualityGatewayModal in the Header before routing here.
+// Access to this page is gated at the route level in App.tsx (QualityGateway).
+// Client-side gating is UX only — real enforcement must be server-side
+// (see docs/QUALITY_ACCESS.md).
 export const Quality = () => <QualityContent />;
 
 function QualityContent() {
@@ -657,15 +440,15 @@ function QualityContent() {
                   <JsonHighlight code={generateDynamicJson()} palette={MUTED_EDITOR_PALETTE} />
                 </pre>
                 <div className="flex justify-end px-6 py-3 border-t border-white/10">
-                  <a
-                    href="/quality"
+                  <Link
+                    to="/contact"
                     className="inline-flex items-center gap-2 text-sm font-semibold text-blue-400 hover:text-blue-300 transition-colors duration-200 group"
                   >
-                    View full quality schemas
+                    Request the full quality schemas
                     <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                     </svg>
-                  </a>
+                  </Link>
                 </div>
               </div>
 

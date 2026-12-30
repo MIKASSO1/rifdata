@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Menu, X } from "lucide-react"; // حيدت Headphones و Users
+import { Lock, Menu, X } from "lucide-react"; // حيدت Headphones و Users
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 
@@ -90,16 +90,27 @@ export const Header = () => {
       {open && (
         <div className="lg:hidden bg-[#f5f1ea] border-t border-[#0a0a0a]/10 shadow-[0_18px_36px_-20px_rgba(10,10,10,0.3)] animate-fade-in max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain">
           <nav className="container py-6 flex flex-col gap-1 w-full min-w-0">
-            {navItems.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                onClick={() => setOpen(false)}
-                className="text-lg font-medium text-[#0a0a0a] py-3 min-h-[48px] flex items-center gap-2 break-words"
-              >
-                {item.label}
-              </Link>
-            ))}
+            {navItems.map((item) => {
+              const active =
+                location.pathname === item.to ||
+                (item.to !== "/" && location.pathname.startsWith(`${item.to}/`));
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setOpen(false)}
+                  aria-current={active ? "page" : undefined}
+                  className={`text-lg font-medium py-3 min-h-[48px] flex items-center gap-2 break-words ${
+                    active ? "text-[#0a0a0a]" : "text-[#0a0a0a]/80"
+                  }`}
+                >
+                  {item.label}
+                  {item.to === "/quality" && (
+                    <Lock size={14} className="text-[#0a0a0a]/40 shrink-0" aria-hidden />
+                  )}
+                </Link>
+              );
+            })}
             <Button variant="emerald" asChild className="mt-2">
               <Link to="/contact" onClick={() => setOpen(false)}>
                 Get in Touch

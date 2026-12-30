@@ -2,7 +2,8 @@ import { useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { ScrollToTop } from "@/components/ScrollToTop";
-import { QualityGatewayModal } from "@/components/landing/QualityGatewayModal";
+import { QualityGateway } from "@/components/landing/QualityGateway";
+import { hasQualityAccess } from "@/lib/accessRequest";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -16,7 +17,6 @@ import ContactPage from "./pages/Contact.tsx";
 import AboutPage from "./pages/About.tsx";
 import ExecutiveOverview from "./pages/ExecutiveOverview.tsx";
 import GuidelinesPage from "./pages/Guidelines.tsx";
-import TestPage from "./pages/Test.tsx";
 import LanguagesPage from "./pages/Languages.tsx";
 import CompliancePage from "./pages/Compliance.tsx";
 import DataCrowdPage from "./pages/DataCrowd.tsx";
@@ -36,54 +36,56 @@ const ScrollRevealMount = () => {
   return null;
 };
 
-const AppRoutes = () => {
-  const [gatewayOpen, setGatewayOpen] = useState(true);
+/**
+ * /quality is the only gated route. The public website stays freely
+ * browsable; visitors reaching /quality first see the access-request
+ * gateway. The flag is only set after server-side verification
+ * (see docs/QUALITY_ACCESS.md) — never by the request form itself.
+ */
+const QualityRoute = () => {
+  const [unlocked] = useState(hasQualityAccess);
+  return unlocked ? <Quality /> : <QualityGateway />;
+};
 
+const AppRoutes = () => {
   return (
     <>
-      <div aria-hidden={gatewayOpen} className={gatewayOpen ? "invisible" : undefined}>
-        <ScrollToTop />
-        <ScrollRevealMount />
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/services" element={<ServicesPage />} />
-          <Route path="/quality" element={<Quality />} /> {/* ← وهادي تبدلت */}
-          {/* Careers removed */}
+      <ScrollToTop />
+      <ScrollRevealMount />
+      <Routes>
+        <Route path="/" element={<Index />} />
+        <Route path="/services" element={<ServicesPage />} />
+        <Route path="/quality" element={<QualityRoute />} />
+        {/* Careers removed */}
 
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/executive-overview" element={<ExecutiveOverview />} />
-          <Route path="/guidelines" element={<GuidelinesPage />} />
-          <Route path="/test" element={<TestPage />} />
-          <Route path="/languages" element={<LanguagesPage />} />
-          <Route path="/compliance" element={<CompliancePage />} />
-          <Route path="/data-crowd" element={<DataCrowdPage />} />
-          <Route path="/data-crow" element={<DataCrowContributor />} />
-          <Route path="/insights" element={<InsightsPage />} />
-          <Route path="/insights/technical-gap-llms" element={<TechnicalGap />} /> {/* ← هادي جديدة */}
-          <Route path="/insights/riffian-dialect-or-language" element={<RiffianLanguageStatus />} />
-          <Route
-            path="/insights/linguistic-transcription-critical-phase"
-            element={<LinguisticTranscriptionCriticalPhase />}
-          />
+        <Route path="/contact" element={<ContactPage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/executive-overview" element={<ExecutiveOverview />} />
+        <Route path="/guidelines" element={<GuidelinesPage />} />
+        <Route path="/languages" element={<LanguagesPage />} />
+        <Route path="/compliance" element={<CompliancePage />} />
+        <Route path="/data-crowd" element={<DataCrowdPage />} />
+        <Route path="/data-crow" element={<DataCrowContributor />} />
+        <Route path="/insights" element={<InsightsPage />} />
+        <Route path="/insights/technical-gap-llms" element={<TechnicalGap />} />
+        <Route path="/insights/riffian-dialect-or-language" element={<RiffianLanguageStatus />} />
+        <Route
+          path="/insights/linguistic-transcription-critical-phase"
+          element={<LinguisticTranscriptionCriticalPhase />}
+        />
 
-          <Route
-            path="/insights/cracking-the-linguistic-code-rifdata"
-            element={<CrackingLinguisticCodeRifData />}
-          />
+        <Route
+          path="/insights/cracking-the-linguistic-code-rifdata"
+          element={<CrackingLinguisticCodeRifData />}
+        />
 
-          <Route path="/waitlist" element={<WaitlistPage />} />
+        <Route path="/waitlist" element={<WaitlistPage />} />
 
-          {/* Careers removed (includes legacy /jobs alias) */}
+        {/* Careers removed (includes legacy /jobs alias) */}
 
-
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </div>
-      {gatewayOpen && (
-        <QualityGatewayModal onClose={() => setGatewayOpen(false)} redirectTo={null} />
-      )}
+        {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+        <Route path="*" element={<NotFound />} />
+      </Routes>
     </>
   );
 };

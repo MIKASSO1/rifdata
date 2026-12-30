@@ -373,13 +373,13 @@ const CompliancePage = () => {
                   className={!allChecked ? "opacity-50 cursor-not-allowed" : ""}
                 >
                   {allChecked ? (
-                    <Link to="/test">
-                      Proceed to Qualification Test
+                    <Link to="/contact">
+                      Continue to Application
                       <ArrowRight />
                     </Link>
                   ) : (
                     <span>
-                      Proceed to Qualification Test
+                      Continue to Application
                       <ArrowRight />
                     </span>
                   )}
