@@ -18,18 +18,42 @@ were reused, and do not reintroduce client-side password checks (a
 
 ## Current flow (implemented)
 
-1. The public site is fully browsable — no entry modal on load.
-2. Visiting `/quality` shows the access-request gateway.
-3. The visitor submits name, company, corporate email and an optional note.
-4. `src/lib/accessRequest.ts` validates the form (free email providers are
-   rejected) and sends it to `info@rifdata.com` via EmailJS, reusing the
-   quote-form template variables (`{{subject}}`, `{{email_body}}`, …).
-5. The RifData team verifies the institution out-of-band and provisions
-   access manually.
+1. On load, the site entry gate (`QualityGatewayModal`) covers the whole
+   site — restored at the owner's request, as it was before. The content
+   underneath is hidden (`invisible` + `aria-hidden`) until the visitor
+   enters. It reappears on the next full page load.
+2. **Option A — Direct Access Key:** the key is sent to the server
+   (`POST /api/verify-access`, see below). On a verified response the
+   gate closes and the `/quality` route guard is also unlocked
+   (`grantQualityAccess()` in `src/lib/accessRequest.ts`). Until that
+   endpoint exists, this option answers "verification unavailable".
+3. **Option B — Request Institutional Access:** the visitor submits
+   name, company and corporate email. `src/lib/accessRequest.ts`
+   validates the form (free email providers are rejected) and sends it
+   to `info@rifdata.com` via EmailJS, reusing the quote-form template
+   variables (`{{subject}}`, `{{email_body}}`, …). On success the modal
+   shows a confirmation with an "Enter Website" button that closes the
+   gate for the current page load. Submitting this form does NOT unlock
+   `/quality`.
+4. Visiting `/quality` additionally shows the access-request gateway
+   page (`QualityGateway`) until the route guard flag is set.
+
+The RifData team verifies institutions out-of-band and provisions
+access manually (or issues an access key verified by `/api/verify-access`).
 
 ## Target flow (to implement on Vercel)
 
-Keep the current request form as step 1–4, then add real verification:
+Keep the current entry gate and request form, then add real verification:
+
+0. **`POST /api/verify-access`** (Vercel Function) — backs Option A of the
+   entry modal.
+   - Body: `{ "password": "..." }`, rate-limited per IP.
+   - Compares against a secret stored ONLY in Vercel env vars
+     (e.g. `QUALITY_ACCESS_KEY`), using a constant-time comparison.
+   - Success: `200 { "ok": true }` + HttpOnly session cookie.
+     Failure: `401 { "ok": false }` with generic copy.
+   - The frontend already calls this endpoint; until it exists the
+     password option simply reports that verification is unavailable.
 
 1. **`POST /api/send-otp`** (Vercel Function)
    - Body: `{ "email": "..." }` — corporate domains only (reject the same
@@ -70,6 +94,7 @@ Set these in the Vercel dashboard — never prefix them with `VITE_`:
 
 ## Checklist
 
+- [ ] Create `/api/verify-access` (direct access key, entry modal Option A)
 - [ ] Create `/api/send-otp` + `/api/verify-otp` functions
 - [ ] Add email-code verification step to the gateway UI
 - [ ] (Optional) Edge middleware protection for `/quality`

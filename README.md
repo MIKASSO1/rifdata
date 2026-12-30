@@ -38,10 +38,12 @@ both the quote form on `/contact` and the Quality Portal access-request form.
 
 ## Quality Portal access (`/quality`)
 
-`/quality` is the only gated route. The rest of the site is public.
-There are **no passwords in the client bundle**: visitors submit an
-access request with a corporate email, which is emailed to
-`info@rifdata.com` (`src/lib/accessRequest.ts`).
+On load, an entry gate (`QualityGatewayModal`) covers the site, as it
+was before: authorized partners enter with a direct access key
+(verified server-side), and new institutions submit an access request
+with a corporate email, which is emailed to `info@rifdata.com`
+(`src/lib/accessRequest.ts`). `/quality` additionally keeps its own
+route guard. There are **no passwords in the client bundle**.
 
 > ⚠️ The route guard in `App.tsx` is a UX gate only — a static SPA cannot
 > hide its own bundle. Real enforcement must be server-side (Vercel).

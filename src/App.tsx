@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { QualityGateway } from "@/components/landing/QualityGateway";
+import { QualityGatewayModal } from "@/components/landing/QualityGatewayModal";
 import { hasQualityAccess } from "@/lib/accessRequest";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
@@ -37,9 +38,13 @@ const ScrollRevealMount = () => {
 };
 
 /**
- * /quality is the only gated route. The public website stays freely
- * browsable; visitors reaching /quality first see the access-request
- * gateway. The flag is only set after server-side verification
+ * Site entry gate (restored as it was before): the QualityGatewayModal
+ * covers the whole site on load and the content underneath stays hidden
+ * until the visitor enters (verified access key, or a submitted access
+ * request followed by "Enter Website").
+ *
+ * /quality additionally keeps its own route guard below: the flag is
+ * only set after a successful server-side verification
  * (see docs/QUALITY_ACCESS.md) — never by the request form itself.
  */
 const QualityRoute = () => {
@@ -48,11 +53,14 @@ const QualityRoute = () => {
 };
 
 const AppRoutes = () => {
+  const [gatewayOpen, setGatewayOpen] = useState(true);
+
   return (
     <>
-      <ScrollToTop />
-      <ScrollRevealMount />
-      <Routes>
+      <div aria-hidden={gatewayOpen} className={gatewayOpen ? "invisible" : undefined}>
+        <ScrollToTop />
+        <ScrollRevealMount />
+        <Routes>
         <Route path="/" element={<Index />} />
         <Route path="/services" element={<ServicesPage />} />
         <Route path="/quality" element={<QualityRoute />} />
@@ -83,9 +91,13 @@ const AppRoutes = () => {
 
         {/* Careers removed (includes legacy /jobs alias) */}
 
-        {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-        <Route path="*" element={<NotFound />} />
-      </Routes>
+          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </div>
+      {gatewayOpen && (
+        <QualityGatewayModal onClose={() => setGatewayOpen(false)} redirectTo={null} />
+      )}
     </>
   );
 };
