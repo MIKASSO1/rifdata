@@ -288,25 +288,17 @@
 
 }
 
-/* ── Site entry modal: discreet scrollbar ─────────────────────────────
-   Replaces the chunky default (classic Windows) scrollbar with a thin,
-   subtle one; the modal stays fully scrollable on short screens. */
+/* ── Site entry modal: no visible scrollbar ───────────────────────────
+   The modal content stays scrollable (wheel / touch / trackpad) where it
+   exceeds the viewport, but no scrollbar is ever shown. */
 .site-entry-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: rgb(0 31 63 / 0.28) transparent;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 .site-entry-scroll::-webkit-scrollbar {
-  width: 6px;
-}
-.site-entry-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-.site-entry-scroll::-webkit-scrollbar-thumb {
-  background: rgb(0 31 63 / 0.25);
-  border-radius: 999px;
-}
-.site-entry-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgb(0 31 63 / 0.42);
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 /* Short viewports (small laptops, zoomed browsers): compact the entry
