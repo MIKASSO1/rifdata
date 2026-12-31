@@ -17,7 +17,7 @@ were reused, and do not reintroduce client-side password checks (a
 `VITE_…` variable is baked into the bundle and equally exposed).
 
 Owner decision (2026-12-30): the shared invite key is intentionally retained —
-it now lives only in the server-side `QUALITY_ACCESS_KEY` env var
+they now live only in the server-side `QUALITY_ACCESS_KEYS` env var (comma-separated)
 (checked by `api/verify-access.js`), never in code shipped to browsers.
 Residual risk acknowledged: anyone who captured the previously published
 value still knows it. Rotating later is a one-variable change in Vercel —
@@ -56,8 +56,8 @@ Keep the current entry gate and request form, then add real verification:
 0. **`POST /api/verify-access`** (Vercel Function) — backs Option A of the
    entry modal. **Implemented** in `api/verify-access.js`.
    - Body: `{ "password": "..." }`, rate-limited per IP.
-   - Compares against a secret stored ONLY in Vercel env vars
-     (e.g. `QUALITY_ACCESS_KEY`), using a constant-time comparison.
+   - Compares against secrets stored ONLY in Vercel env vars
+     (`QUALITY_ACCESS_KEYS`, comma-separated), using constant-time comparisons.
    - Success: `200 { "ok": true }` + HttpOnly session cookie.
      Failure: `401 { "ok": false }` with generic copy.
    - The frontend already calls this endpoint; until it exists the
@@ -96,16 +96,17 @@ Keep the current entry gate and request form, then add real verification:
 
 Set these in the Vercel dashboard — never prefix them with `VITE_`:
 
-- `QUALITY_ACCESS_KEY` — shared invite/partner entry key for Option A;
-  compared only server-side by `api/verify-access.js`. Never commit its
-  value; never prefix it with `VITE_`
+- `QUALITY_ACCESS_KEYS` — shared invite/partner entry keys for Option A,
+  comma-separated when more than one (the legacy single `QUALITY_ACCESS_KEY`
+  is also accepted); compared only server-side by `api/verify-access.js`.
+  Keys are case-sensitive. Never commit values; never prefix them with `VITE_`
 - `OTP_SECRET` — long random secret used to hash codes / sign cookies
 - `RESEND_API_KEY` (or SMTP credentials) — transactional email provider
 - `KV_REST_API_URL` / `KV_REST_API_TOKEN` (or Upstash equivalents) — OTP store
 
 ## Checklist
 
-- [x] Create `/api/verify-access` (direct access key, entry modal Option A) — `api/verify-access.js`; set `QUALITY_ACCESS_KEY` in Vercel (Production) and redeploy
+- [x] Create `/api/verify-access` (direct access key, entry modal Option A) — `api/verify-access.js`; set `QUALITY_ACCESS_KEYS` in Vercel (Production) and redeploy
 - [ ] Create `/api/send-otp` + `/api/verify-otp` functions
 - [ ] Add email-code verification step to the gateway UI
 - [ ] (Optional) Edge middleware protection for `/quality`

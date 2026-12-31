@@ -4,13 +4,15 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
  * POST /api/verify-access — direct access-key verification (entry modal
  * Option A, see docs/QUALITY_ACCESS.md).
  *
- * The shared invite key lives ONLY in the server-side environment variable
- * QUALITY_ACCESS_KEY, set in the Vercel dashboard (Production). It is never
- * present in this codebase and never prefixed with VITE_ (a VITE_ variable
- * would be baked into the public client bundle). Invitees receive the key
- * from the site owner through a private channel and type it into the
- * entry modal; this function compares it server-side with a constant-time
- * comparison and answers only { ok: true|false }.
+ * The shared invite keys live ONLY in server-side environment variables,
+ * set in the Vercel dashboard (Production): QUALITY_ACCESS_KEYS holds a
+ * comma-separated list (the legacy single QUALITY_ACCESS_KEY / ACCESS_KEY
+ * is also accepted). Key values are never present in this codebase and
+ * never prefixed with VITE_ (a VITE_ variable would be baked into the
+ * public client bundle). Invitees receive a key from the site owner
+ * through a private channel and type it into the entry modal; this
+ * function compares it server-side (case-sensitive) with constant-time
+ * comparisons and answers only { ok: true|false }.
  *
  * Success: 200 { ok: true } + HttpOnly session cookie.
  * Failure: 401 { ok: false } (generic, no hints).
@@ -26,6 +28,23 @@ const COOKIE_MAX_AGE = 8 * 60 * 60; // 8 hours
 const failures = new Map();
 
 const digest = (value) => createHash("sha256").update(value, "utf8").digest();
+
+/**
+ * Configured invite keys from server-side env vars: QUALITY_ACCESS_KEYS
+ * (comma-separated, preferred) and/or QUALITY_ACCESS_KEY / ACCESS_KEY.
+ * Entries are trimmed; empty entries are dropped. Keys are case-sensitive.
+ */
+const getConfiguredKeys = () =>
+  [
+    process.env.QUALITY_ACCESS_KEYS,
+    process.env.QUALITY_ACCESS_KEY,
+    process.env.ACCESS_KEY,
+  ]
+    .filter(Boolean)
+    .join(",")
+    .split(",")
+    .map((k) => k.trim())
+    .filter(Boolean);
 
 const getClientIp = (req) =>
   String(
@@ -80,10 +99,9 @@ export default async function handler(req, res) {
     return;
   }
 
-  const expected =
-    process.env.QUALITY_ACCESS_KEY || process.env.ACCESS_KEY || "";
-  if (!expected) {
-    console.error("[verify-access] QUALITY_ACCESS_KEY is not configured");
+  const keys = getConfiguredKeys();
+  if (keys.length === 0) {
+    console.error("[verify-access] QUALITY_ACCESS_KEY(S) not configured");
     send(res, 500, { ok: false });
     return;
   }
@@ -103,16 +121,21 @@ export default async function handler(req, res) {
     return;
   }
 
-  const matches = timingSafeEqual(digest(password), digest(expected));
+  // Constant-time compare against every configured key (no early exit).
+  const passwordDigest = digest(password);
+  let matchedKey = null;
+  for (const key of keys) {
+    if (timingSafeEqual(passwordDigest, digest(key))) matchedKey = key;
+  }
 
-  if (!matches) {
+  if (!matchedKey) {
     recordFailure(ip);
     send(res, 401, { ok: false });
     return;
   }
 
   failures.delete(ip);
-  const token = createHmac("sha256", expected)
+  const token = createHmac("sha256", matchedKey)
     .update("rifdata-quality-access:v1")
     .digest("hex");
   send(
