@@ -287,3 +287,55 @@
   }
 
 }
+
+/* ── Site entry modal: discreet scrollbar ─────────────────────────────
+   Replaces the chunky default (classic Windows) scrollbar with a thin,
+   subtle one; the modal stays fully scrollable on short screens. */
+.site-entry-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(0 31 63 / 0.28) transparent;
+}
+.site-entry-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.site-entry-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.site-entry-scroll::-webkit-scrollbar-thumb {
+  background: rgb(0 31 63 / 0.25);
+  border-radius: 999px;
+}
+.site-entry-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgb(0 31 63 / 0.42);
+}
+
+/* Short viewports (small laptops, zoomed browsers): compact the entry
+   modal so the whole card — footer included — fits without scrolling.
+   No effect at normal heights (≥701px). */
+@media (max-height: 700px) {
+  .site-entry-modal .entry-topbar {
+    padding-top: 1rem;
+  }
+  .site-entry-modal .entry-notice {
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+  .site-entry-modal .entry-divider {
+    margin-top: 0.75rem;
+  }
+  .site-entry-modal .entry-body {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+    row-gap: 1rem;
+  }
+  .site-entry-modal .entry-panel > * + * {
+    margin-top: 0.75rem !important;
+  }
+  .site-entry-modal .entry-trust {
+    display: none;
+  }
+  .site-entry-modal .entry-footer {
+    padding-bottom: 1rem;
+  }
+}

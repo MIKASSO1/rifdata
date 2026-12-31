@@ -171,7 +171,7 @@ export function QualityGatewayModal({ onClose, redirectTo = "/quality" }: Props)
 
   return (
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4"
+      className="site-entry-modal fixed inset-0 z-[9999]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="site-entry-title"
@@ -180,11 +180,16 @@ export function QualityGatewayModal({ onClose, redirectTo = "/quality" }: Props)
       {/* Backdrop */}
       <div className="absolute inset-0 bg-[#0a0e1a]/50 backdrop-blur-md" />
 
-      {/* Modal container */}
-      <div className="relative z-10 mx-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-3xl">
+      {/* Modal container — one scroll layer with margin:auto centering.
+          Unlike flex centering + a max-h based on 100dvh, this never clips
+          the top of the card when it is taller than the viewport (small
+          phones, open on-screen keyboard, embedded webviews without dvh). */}
+      <div className="site-entry-scroll relative z-10 h-full overflow-y-auto overscroll-contain">
+        <div className="flex min-h-full p-3 sm:p-4">
+          <div className="m-auto w-full max-w-2xl">
         <div className="animate-fade-up overflow-hidden rounded-3xl border border-white/40 bg-white shadow-[0_32px_80px_-12px_rgba(0,31,63,0.35)] ring-1 ring-[#0a0e1a]/5">
           {/* ── Top bar ── */}
-          <div className="flex items-center justify-between px-5 pt-5 pb-0 sm:px-8 sm:pt-7">
+          <div className="entry-topbar flex items-center justify-between px-5 pt-5 pb-0 sm:px-8 sm:pt-7">
             <div className="flex items-center gap-2.5">
               <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#001f3f]">
                 <Lock size={13} className="text-white" aria-hidden />
@@ -212,7 +217,7 @@ export function QualityGatewayModal({ onClose, redirectTo = "/quality" }: Props)
           {/* Confidential notice */}
           <div
             id="site-entry-notice"
-            className="mx-5 mt-3 rounded-2xl border border-[#0a0e1a]/10 bg-[#f5f1ea]/70 px-4 py-3 sm:mx-8 sm:mt-4"
+            className="entry-notice mx-5 mt-3 rounded-2xl border border-[#0a0e1a]/10 bg-[#f5f1ea]/70 px-4 py-3 sm:mx-8 sm:mt-4"
           >
             <p className="text-xs leading-relaxed font-light text-[#0a0e1a]/75 sm:text-sm">
               <span className="font-semibold text-[#0a0e1a]">
@@ -224,13 +229,13 @@ export function QualityGatewayModal({ onClose, redirectTo = "/quality" }: Props)
           </div>
 
           {/* ── Divider ── */}
-          <div className="mx-5 mt-4 h-px bg-[#0a0e1a]/8 sm:mx-8 sm:mt-5" />
+          <div className="entry-divider mx-5 mt-4 h-px bg-[#0a0e1a]/8 sm:mx-8 sm:mt-5" />
 
           {view === "gate" ? (
             /* ── Body: the two access options ── */
-            <div className="grid gap-6 px-5 py-4 sm:px-8 sm:py-6 md:grid-cols-[1fr_auto_1fr] md:gap-5">
+            <div className="entry-body grid gap-5 px-5 py-4 sm:px-8 sm:py-6 sm:gap-6 md:grid-cols-[1fr_auto_1fr] md:gap-5">
               {/* Panel A — Direct Access Key */}
-              <div className="space-y-4">
+              <div className="entry-panel space-y-3 sm:space-y-4">
                 <div>
                   <p className="mb-1 font-mono text-[10px] tracking-[0.22em] text-[#0a0e1a]/35 uppercase">
                     Option A
@@ -312,7 +317,7 @@ export function QualityGatewayModal({ onClose, redirectTo = "/quality" }: Props)
                   </button>
                 </form>
 
-                <ul className="space-y-2 pt-1 text-[12px] leading-relaxed text-[#0a0e1a]/55">
+                <ul className="entry-trust space-y-1.5 pt-0.5 text-[12px] leading-snug text-[#0a0e1a]/55">
                   <li className="flex items-start gap-2">
                     <ShieldCheck size={13} className="mt-0.5 shrink-0 text-emerald-600" aria-hidden />
                     Issued personally to authorized partners &amp; institutional clients.
@@ -339,7 +344,7 @@ export function QualityGatewayModal({ onClose, redirectTo = "/quality" }: Props)
               </div>
 
               {/* Panel B — Request Institutional Access */}
-              <div className="space-y-4">
+              <div className="entry-panel space-y-3 sm:space-y-4">
                 <div>
                   <p className="mb-1 font-mono text-[10px] tracking-[0.22em] text-[#0a0e1a]/35 uppercase">
                     Option B
@@ -494,10 +499,12 @@ export function QualityGatewayModal({ onClose, redirectTo = "/quality" }: Props)
           )}
 
           {/* ── Footer note ── */}
-          <div className="px-5 pt-1 pb-4 sm:px-8 sm:pb-6">
+          <div className="entry-footer px-5 pt-1 pb-4 sm:px-8 sm:pb-6">
             <p className="text-center font-mono text-[10px] tracking-wide text-[#0a0e1a]/55">
               RifData · Institutional Partner Portal · All access attempts are logged.
             </p>
+          </div>
+        </div>
           </div>
         </div>
       </div>
