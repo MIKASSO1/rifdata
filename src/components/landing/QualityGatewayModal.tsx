@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import {
   grantQualityAccess,
+  accessRequestErrorUserMessage,
   sendAccessRequest,
   validateAccessRequest,
   type AccessRequestData,
@@ -168,10 +169,8 @@ export function QualityGatewayModal({ onClose, redirectTo = "/quality" }: Props)
     try {
       await sendAccessRequest(form);
       setView("submitted");
-    } catch {
-      setSubmitError(
-        "We couldn't send your request right now. Please try again, or email info@rifdata.com directly from your corporate address."
-      );
+    } catch (error) {
+      setSubmitError(accessRequestErrorUserMessage(error));
     } finally {
       setSubmitting(false);
     }

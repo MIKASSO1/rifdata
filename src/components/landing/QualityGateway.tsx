@@ -16,6 +16,7 @@ import {
 import { Header } from "@/components/landing/Header";
 import { Footer } from "@/components/landing/Footer";
 import {
+  accessRequestErrorUserMessage,
   sendAccessRequest,
   validateAccessRequest,
   type AccessRequestData,
@@ -89,10 +90,8 @@ export const QualityGateway = () => {
     try {
       await sendAccessRequest(form);
       setSubmitted(true);
-    } catch {
-      setSubmitError(
-        "We couldn't send your request right now. Please try again, or email us directly at info@rifdata.com from your corporate address."
-      );
+    } catch (error) {
+      setSubmitError(accessRequestErrorUserMessage(error));
     } finally {
       setSubmitting(false);
     }

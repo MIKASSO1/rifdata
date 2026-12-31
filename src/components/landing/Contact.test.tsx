@@ -79,7 +79,7 @@ describe("Contact quote form", () => {
 
     // Red error notice — not the green success message.
     expect(
-      await screen.findByText(/something went wrong\. please try again or contact us directly at info@rifdata\.com/i)
+      await screen.findByText(/your request could not be sent \(network down\)\. please try again, or contact info@rifdata\.com/i)
     ).toBeInTheDocument();
     expect(
       screen.queryByText(/thank you! your request has been sent successfully/i)

@@ -128,6 +128,63 @@ export const buildQuoteTemplateParams = (
   message: data.message.trim(),
 });
 
+export interface EmailErrorDetails {
+  /** HTTP-ish status returned by EmailJS, when available. */
+  status?: number;
+  /** EmailJS response text, when available. */
+  text?: string;
+  /** Human-readable summary of the failure. */
+  message: string;
+}
+
+/**
+ * Normalizes any email-delivery failure into {status, text, message} so the
+ * real cause is never hidden behind a generic UI message. EmailJS rejects
+ * with an EmailJSResponseStatus ({status, text}); missing configuration and
+ * network failures surface as Error instances.
+ */
+export const describeEmailError = (error: unknown): EmailErrorDetails => {
+  if (error instanceof Error) return { message: error.message };
+  if (error && typeof error === "object") {
+    const e = error as { status?: unknown; text?: unknown; message?: unknown };
+    const status = typeof e.status === "number" ? e.status : undefined;
+    const text = typeof e.text === "string" && e.text ? e.text : undefined;
+    if (status !== undefined || text) {
+      return {
+        status,
+        text,
+        message: text ?? `EmailJS request failed with status ${status}`,
+      };
+    }
+    if (typeof e.message === "string" && e.message) return { message: e.message };
+  }
+  if (typeof error === "string" && error) return { message: error };
+  return { message: "Unknown email delivery error" };
+};
+
+/** Logs the real EmailJS status/text to the console and returns the details. */
+export const logEmailError = (context: string, error: unknown): EmailErrorDetails => {
+  const details = describeEmailError(error);
+  console.error(`[EmailJS] ${context} failed`, {
+    status: details.status,
+    text: details.text,
+    message: details.message,
+  }, error);
+  return details;
+};
+
+/** Precise, user-facing version of an email failure (same alert styling). */
+export const emailErrorUserMessage = (error: unknown): string => {
+  const details = describeEmailError(error);
+  if (/not configured/i.test(details.message)) {
+    return `Email delivery is not configured on this site yet. Please email ${QUOTE_RECIPIENT} directly from your corporate address.`;
+  }
+  if (details.status !== undefined) {
+    return `Your request could not be sent (status ${details.status}${details.text ? `: ${details.text}` : ""}). Please try again, or contact ${QUOTE_RECIPIENT}.`;
+  }
+  return `Your request could not be sent (${details.message}). Please try again, or contact ${QUOTE_RECIPIENT}.`;
+};
+
 /**
  * Reads EmailJS credentials at call time (rather than module load) so tests
  * can stub the environment per test.
@@ -150,20 +207,25 @@ export const isEmailConfigured = (): boolean => {
 export const sendQuoteRequest = (data: QuoteFormData): Promise<unknown> => {
   const { serviceId, templateId, publicKey } = readEmailJsConfig();
   if (!serviceId || !templateId || !publicKey) {
-    return Promise.reject(
-      new Error(
-        "EmailJS is not configured. Set VITE_EMAILJS_SERVICE_ID, VITE_EMAILJS_TEMPLATE_ID and VITE_EMAILJS_PUBLIC_KEY in your .env file, then restart the dev server or rebuild."
-      )
+    const error = new Error(
+      "EmailJS is not configured. Set VITE_EMAILJS_SERVICE_ID, VITE_EMAILJS_TEMPLATE_ID and VITE_EMAILJS_PUBLIC_KEY in your .env file, then restart the dev server or rebuild."
     );
+    logEmailError("quote form submission", error);
+    return Promise.reject(error);
   }
 
-  return emailjs.send(serviceId, templateId, buildQuoteTemplateParams(data), {
-    publicKey,
-    blockHeadless: true,
-    limitRate: {
-      id: "quote-form",
-      // Allow at most one submission per minute per visitor.
-      throttle: 60_000,
-    },
-  });
+  return emailjs
+    .send(serviceId, templateId, buildQuoteTemplateParams(data), {
+      publicKey,
+      blockHeadless: true,
+      limitRate: {
+        id: "quote-form",
+        // Allow at most one submission per minute per visitor.
+        throttle: 60_000,
+      },
+    })
+    .catch((error) => {
+      logEmailError("quote form submission", error);
+      throw error;
+    });
 };

@@ -8,6 +8,8 @@ import {
   hasQualityAccess,
   isAccessConfigured,
   sendAccessRequest,
+  describeAccessRequestError,
+  accessRequestErrorUserMessage,
   validateAccessRequest,
   type AccessRequestData,
 } from "./accessRequest";
@@ -93,6 +95,7 @@ describe("sendAccessRequest configuration guard", () => {
   });
 
   it("rejects with a clear message when EmailJS is not configured", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     vi.stubEnv("VITE_EMAILJS_SERVICE_ID", "");
     vi.stubEnv("VITE_EMAILJS_TEMPLATE_ID", "");
     vi.stubEnv("VITE_EMAILJS_PUBLIC_KEY", "");
@@ -100,6 +103,12 @@ describe("sendAccessRequest configuration guard", () => {
     await expect(sendAccessRequest(validRequest)).rejects.toThrow(
       /not configured/i
     );
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.stringContaining("[EmailJS] access request submission failed"),
+      expect.objectContaining({ message: expect.stringMatching(/not configured/i) }),
+      expect.anything()
+    );
+    errorSpy.mockRestore();
   });
 });
 
@@ -113,5 +122,20 @@ describe("quality access session flag", () => {
     grantQualityAccess();
     expect(sessionStorage.getItem(QUALITY_ACCESS_SESSION_KEY)).toBe("granted");
     expect(hasQualityAccess()).toBe(true);
+  });
+});
+
+describe("access request error surfacing", () => {
+  it("re-exports the real-error helpers for EmailJS status/text failures", () => {
+    expect(
+      describeAccessRequestError({ status: 429, text: "Too many requests" })
+    ).toEqual({
+      status: 429,
+      text: "Too many requests",
+      message: "Too many requests",
+    });
+    expect(
+      accessRequestErrorUserMessage({ status: 429, text: "Too many requests" })
+    ).toContain("429");
   });
 });

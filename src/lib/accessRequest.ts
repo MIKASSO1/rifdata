@@ -1,5 +1,11 @@
 import emailjs from "@emailjs/browser";
-import { isFreeEmail, QUOTE_RECIPIENT } from "@/lib/quoteForm";
+import { isFreeEmail, logEmailError, QUOTE_RECIPIENT } from "@/lib/quoteForm";
+
+/** Same real-error surfacing as the quote form, named for access requests. */
+export {
+  describeEmailError as describeAccessRequestError,
+  emailErrorUserMessage as accessRequestErrorUserMessage,
+} from "@/lib/quoteForm";
 
 export interface AccessRequestData {
   name: string;
@@ -120,19 +126,24 @@ export const sendAccessRequest = (
 ): Promise<unknown> => {
   const { serviceId, templateId, publicKey } = readEmailJsConfig();
   if (!serviceId || !templateId || !publicKey) {
-    return Promise.reject(
-      new Error(
-        "Email delivery is not configured yet. Please email info@rifdata.com directly from your corporate address."
-      )
+    const error = new Error(
+      "Email delivery is not configured yet. Please email info@rifdata.com directly from your corporate address."
     );
+    logEmailError("access request submission", error);
+    return Promise.reject(error);
   }
 
-  return emailjs.send(serviceId, templateId, buildAccessTemplateParams(data), {
-    publicKey,
-    blockHeadless: true,
-    limitRate: {
-      id: "access-request",
-      throttle: 60_000,
-    },
-  });
+  return emailjs
+    .send(serviceId, templateId, buildAccessTemplateParams(data), {
+      publicKey,
+      blockHeadless: true,
+      limitRate: {
+        id: "access-request",
+        throttle: 60_000,
+      },
+    })
+    .catch((error) => {
+      logEmailError("access request submission", error);
+      throw error;
+    });
 };

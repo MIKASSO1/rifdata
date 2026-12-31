@@ -16,6 +16,7 @@ import {
   QUOTE_RECIPIENT,
   validateQuoteForm,
   sendQuoteRequest,
+  emailErrorUserMessage,
   type QuoteFormData,
   type QuoteFormErrors,
 } from "@/lib/quoteForm";
@@ -51,12 +52,14 @@ export const Contact = () => {
   const [submitting, setSubmitting] = useState(false);
   const [succeeded, setSucceeded] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [failureMessage, setFailureMessage] = useState("");
 
   const set = (key: keyof QuoteFormData) => (value: string) => {
     setForm((f) => ({ ...f, [key]: value }));
     setErrors((e) => (e[key] ? { ...e, [key]: undefined } : e));
     setSucceeded(false);
     setFailed(false);
+    setFailureMessage("");
   };
 
   const fieldClass = (key: keyof QuoteFormData) =>
@@ -100,9 +103,10 @@ export const Contact = () => {
       setSucceeded(true);
       setForm(EMPTY_FORM);
     } catch (err) {
-      // EmailJS keys missing or network failure — show an error message and
-      // keep the form data so the visitor can retry.
-      console.error("Quote form EmailJS send failed:", err);
+      // EmailJS keys missing or network failure — show the real reason
+      // (status/text logged in detail by the mail layer) and keep the
+      // form data so the visitor can retry.
+      setFailureMessage(emailErrorUserMessage(err));
       setFailed(true);
     } finally {
       setSubmitting(false);
@@ -214,7 +218,7 @@ export const Contact = () => {
                   className="mt-6 flex items-start gap-3 rounded-xl border border-red-400/40 bg-red-500/15 px-4 py-3 text-sm text-red-200"
                 >
                   <AlertCircle size={18} className="mt-0.5 shrink-0" />
-                  <span>{FAILURE_MESSAGE}</span>
+                  <span>{failureMessage || FAILURE_MESSAGE}</span>
                 </div>
               )}
 

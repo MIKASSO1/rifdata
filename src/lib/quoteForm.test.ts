@@ -7,6 +7,9 @@ import {
   buildQuoteBody,
   buildQuoteTemplateParams,
   sendQuoteRequest,
+  describeEmailError,
+  emailErrorUserMessage,
+  logEmailError,
   type QuoteFormData,
 } from "./quoteForm";
 
@@ -81,10 +84,17 @@ describe("sendQuoteRequest", () => {
   });
 
   it("rejects with a helpful error when EmailJS keys are missing", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     vi.stubEnv("VITE_EMAILJS_SERVICE_ID", "");
     vi.stubEnv("VITE_EMAILJS_TEMPLATE_ID", "");
     vi.stubEnv("VITE_EMAILJS_PUBLIC_KEY", "");
     await expect(sendQuoteRequest(validForm)).rejects.toThrow(/not configured/i);
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.stringContaining("[EmailJS] quote form submission failed"),
+      expect.objectContaining({ message: expect.stringMatching(/not configured/i) }),
+      expect.anything()
+    );
+    errorSpy.mockRestore();
   });
 });
 
@@ -114,5 +124,55 @@ describe("quote email content", () => {
     expect(params.work_email).toBe("kamal@acmelabs.io");
     expect(params.dataset_type).toBe("Custom Corpus");
     expect(params.message).toContain("Darija audio");
+  });
+});
+
+describe("email error surfacing", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("normalizes EmailJS {status, text} failures", () => {
+    expect(
+      describeEmailError({ status: 403, text: "The user account is not active" })
+    ).toEqual({
+      status: 403,
+      text: "The user account is not active",
+      message: "The user account is not active",
+    });
+  });
+
+  it("builds a precise user message with status and response text", () => {
+    const message = emailErrorUserMessage({
+      status: 403,
+      text: "The user account is not active",
+    });
+    expect(message).toContain("403");
+    expect(message).toContain("not active");
+    expect(message).toContain(QUOTE_RECIPIENT);
+  });
+
+  it("detects missing configuration and points to the direct email", () => {
+    const message = emailErrorUserMessage(
+      new Error("Email delivery is not configured yet.")
+    );
+    expect(message).toMatch(/not configured/i);
+    expect(message).toContain(QUOTE_RECIPIENT);
+  });
+
+  it("includes Error messages for network-style failures", () => {
+    expect(emailErrorUserMessage(new Error("network down"))).toContain("(network down)");
+  });
+
+  it("logs structured details (status/text/message + original error) to console.error", () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const original = { status: 400, text: "Bad request" };
+    const details = logEmailError("test submission", original);
+    expect(details).toEqual({ status: 400, text: "Bad request", message: "Bad request" });
+    expect(errorSpy).toHaveBeenCalledWith(
+      "[EmailJS] test submission failed",
+      { status: 400, text: "Bad request", message: "Bad request" },
+      original
+    );
   });
 });

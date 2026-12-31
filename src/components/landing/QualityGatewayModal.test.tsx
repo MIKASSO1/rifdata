@@ -117,6 +117,25 @@ describe("QualityGatewayModal (site entry gate)", () => {
     expect(sendMock).not.toHaveBeenCalled();
   });
 
+  it("shows the real EmailJS status/text in the alert and logs it to the console", async () => {
+    sendMock.mockRejectedValue({ status: 403, text: "The user account is not active" } as never);
+    const errorSpy = vi.mocked(console.error);
+    renderModal();
+
+    fillRequestForm();
+    fireEvent.click(screen.getByRole("button", { name: /submit access request/i }));
+
+    await waitFor(() =>
+      expect(screen.getByText(/status 403/i)).toBeInTheDocument()
+    );
+    expect(screen.getByText(/not active/i)).toBeInTheDocument();
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.stringContaining("[EmailJS] access request submission failed"),
+      expect.objectContaining({ status: 403, text: "The user account is not active" }),
+      expect.anything()
+    );
+  });
+
   it("sends the access request, then lets the visitor enter the website", async () => {
     sendMock.mockResolvedValue({ status: 200, text: "OK" } as never);
     const onClose = vi.fn();
