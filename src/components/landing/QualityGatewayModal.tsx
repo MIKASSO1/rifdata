@@ -101,11 +101,21 @@ export function QualityGatewayModal({ onClose, redirectTo = "/quality" }: Props)
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
 
-  // Freeze body scroll while the gate is open (as before).
+  // Freeze page scroll while the gate is open. Lock html AND body: hiding
+  // body alone does not always suppress the window scrollbar (the global
+  // `overflow-x: clip` on html can block propagation in some browsers),
+  // which left a visible-but-dead scrollbar on the window edge.
   useEffect(() => {
+    const doc = document.documentElement;
+    const prevDocOverflow = doc.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    doc.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
+    doc.classList.add("site-entry-open");
     return () => {
-      document.body.style.overflow = "";
+      doc.style.overflow = prevDocOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      doc.classList.remove("site-entry-open");
     };
   }, []);
 
