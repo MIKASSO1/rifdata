@@ -245,7 +245,7 @@ export function QualityGatewayModal({ onClose, redirectTo = "/quality" }: Props)
             /* ── Body: the two access options ── */
             <div className="entry-body grid gap-5 px-5 py-4 sm:px-8 sm:py-6 sm:gap-6 md:grid-cols-[1fr_auto_1fr] md:gap-5">
               {/* Panel A — Direct Access Key */}
-              <div className="entry-panel space-y-3 sm:space-y-4">
+              <div className="entry-panel space-y-3 sm:space-y-4 max-md:rounded-2xl max-md:border max-md:border-[#0a0e1a]/12 max-md:bg-[#f5f1ea]/55 max-md:p-4">
                 <div>
                   <p className="mb-1 font-mono text-[10px] tracking-[0.22em] text-[#0a0e1a]/35 uppercase">
                     Option A
@@ -347,14 +347,16 @@ export function QualityGatewayModal({ onClose, redirectTo = "/quality" }: Props)
                 </span>
                 <div className="w-px flex-1 bg-[#0a0e1a]/8" />
               </div>
-              <div className="flex h-px items-center justify-center bg-[#0a0e1a]/8 md:hidden" aria-hidden>
-                <span className="bg-white px-3 font-mono text-[10px] tracking-widest text-[#0a0e1a]/25">
+              <div className="my-7 flex items-center gap-3 md:hidden" aria-hidden>
+                <span className="h-px flex-1 bg-[#0a0e1a]/25" />
+                <span className="font-mono text-[10px] tracking-widest text-[#0a0e1a]/35">
                   OR
                 </span>
+                <span className="h-px flex-1 bg-[#0a0e1a]/25" />
               </div>
 
               {/* Panel B — Request Institutional Access */}
-              <div className="entry-panel space-y-3 sm:space-y-4">
+              <div className="entry-panel space-y-3 sm:space-y-4 max-md:rounded-2xl max-md:border max-md:border-[#0a0e1a]/12 max-md:bg-[#f5f1ea]/55 max-md:p-4">
                 <div>
                   <p className="mb-1 font-mono text-[10px] tracking-[0.22em] text-[#0a0e1a]/35 uppercase">
                     Option B
