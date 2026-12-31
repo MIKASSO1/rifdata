@@ -1,7 +1,7 @@
 # Quality Portal (`/quality`) — Server-Side Access Control
 
-Status: **frontend gate only — server-side enforcement is NOT yet implemented.**
-This document is the implementation contract for the Vercel-side work.
+Status: **entry gate + direct-key verification implemented; email OTP flow not yet implemented.**
+This document is the implementation contract for the remaining Vercel-side work.
 
 ## Why this is needed
 
@@ -16,6 +16,13 @@ removed and must be treated as **compromised**: rotate them anywhere they
 were reused, and do not reintroduce client-side password checks (a
 `VITE_…` variable is baked into the bundle and equally exposed).
 
+Owner decision (2026-12-30): the shared invite key is intentionally retained —
+it now lives only in the server-side `QUALITY_ACCESS_KEY` env var
+(checked by `api/verify-access.js`), never in code shipped to browsers.
+Residual risk acknowledged: anyone who captured the previously published
+value still knows it. Rotating later is a one-variable change in Vercel —
+no code change, no redeploy of the bundle content.
+
 ## Current flow (implemented)
 
 1. On load, the site entry gate (`QualityGatewayModal`) covers the whole
@@ -25,8 +32,9 @@ were reused, and do not reintroduce client-side password checks (a
 2. **Option A — Direct Access Key:** the key is sent to the server
    (`POST /api/verify-access`, see below). On a verified response the
    gate closes and the `/quality` route guard is also unlocked
-   (`grantQualityAccess()` in `src/lib/accessRequest.ts`). Until that
-   endpoint exists, this option answers "verification unavailable".
+   (`grantQualityAccess()` in `src/lib/accessRequest.ts`). The endpoint
+   (`api/verify-access.js`) is implemented; if the server secret is not
+   configured it answers "verification unavailable".
 3. **Option B — Request Institutional Access:** the visitor submits
    name, company and corporate email. `src/lib/accessRequest.ts`
    validates the form (free email providers are rejected) and sends it
@@ -46,7 +54,7 @@ access manually (or issues an access key verified by `/api/verify-access`).
 Keep the current entry gate and request form, then add real verification:
 
 0. **`POST /api/verify-access`** (Vercel Function) — backs Option A of the
-   entry modal.
+   entry modal. **Implemented** in `api/verify-access.js`.
    - Body: `{ "password": "..." }`, rate-limited per IP.
    - Compares against a secret stored ONLY in Vercel env vars
      (e.g. `QUALITY_ACCESS_KEY`), using a constant-time comparison.
@@ -88,13 +96,16 @@ Keep the current entry gate and request form, then add real verification:
 
 Set these in the Vercel dashboard — never prefix them with `VITE_`:
 
+- `QUALITY_ACCESS_KEY` — shared invite/partner entry key for Option A;
+  compared only server-side by `api/verify-access.js`. Never commit its
+  value; never prefix it with `VITE_`
 - `OTP_SECRET` — long random secret used to hash codes / sign cookies
 - `RESEND_API_KEY` (or SMTP credentials) — transactional email provider
 - `KV_REST_API_URL` / `KV_REST_API_TOKEN` (or Upstash equivalents) — OTP store
 
 ## Checklist
 
-- [ ] Create `/api/verify-access` (direct access key, entry modal Option A)
+- [x] Create `/api/verify-access` (direct access key, entry modal Option A) — `api/verify-access.js`; set `QUALITY_ACCESS_KEY` in Vercel (Production) and redeploy
 - [ ] Create `/api/send-otp` + `/api/verify-otp` functions
 - [ ] Add email-code verification step to the gateway UI
 - [ ] (Optional) Edge middleware protection for `/quality`
