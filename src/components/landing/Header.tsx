@@ -13,14 +13,24 @@ const navItems = [
 
 export const Header = () => {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
+
+  // Transparent at the top so the page gradient flows continuously behind
+  // the header; solid cream (no border, no shadow) once scrolled.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   // Close mobile menu on route change
   useEffect(() => { setOpen(false); }, [location.pathname]);
 
   return (
     <header
-      className="fixed top-0 left-0 right-0 z-50 bg-[#f5f1ea] transition-all duration-500"
+      className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ${scrolled ? "bg-[#f5f1ea]" : "bg-transparent"}`}
     >
       {/* Main Nav Row */}
       <div className="container flex h-16 md:h-20 items-center justify-between gap-4 w-full min-w-0">
