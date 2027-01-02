@@ -1,5 +1,6 @@
 import { Header } from "@/components/landing/Header";
 import { Hero } from "@/components/landing/Hero";
+import { Samples } from "@/components/landing/Samples";
 import { Services } from "@/components/landing/Services";
 import { Quality } from "@/components/landing/Quality";
 import { Footer } from "@/components/landing/Footer";
@@ -14,6 +15,7 @@ const Index = () => {
       <Header />
       <main className="w-full min-w-0">
         <Hero />
+        <Samples />
 
         {/* === Executive Overview COPIED EXACTLY FROM AboutPage === */}
         <section className="border-y border-[#0a1e35]/15 bg-white">
@@ -30,7 +32,7 @@ const Index = () => {
                   A focused data infrastructure for Tarifit AI.
                 </h2>
                 <p className="mt-4 text-sm leading-relaxed text-[#526276] md:text-base">
-                  RifData develops production-ready language resources across the full data lifecycle, from original speech collection and expert review to structured technical delivery. our resources support AI development, linguistic research, and language-technology applications for Tarifit.
+                  RifData develops production-ready language resources across the full data lifecycle, from original speech collection and expert review to structured technical delivery. Our resources support AI development, linguistic research, and language-technology applications for Tarifit.
                 </p>
               </div>
               <div className="lg:col-span-3 lg:col-start-10 lg:justify-self-end">

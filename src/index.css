@@ -343,3 +343,26 @@ html.site-entry-open::-webkit-scrollbar {
     padding-bottom: 1rem;
   }
 }
+
+/* Homepage refresh: 350ms reveal + sample EQ bars (respects reduced motion) */
+.rif-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  will-change: opacity, transform;
+}
+.rif-reveal-in { opacity: 1; transform: none; }
+@keyframes rif-eq {
+  from { transform: scaleY(0.35); }
+  to { transform: scaleY(1); }
+}
+.rif-eq-bar {
+  transform-origin: center;
+  animation: rif-eq 0.8s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+.rif-eq-playing .rif-eq-bar { animation-play-state: running; }
+@media (prefers-reduced-motion: reduce) {
+  .rif-reveal { opacity: 1; transform: none; transition: none; }
+  .rif-eq-bar { animation: none; }
+}

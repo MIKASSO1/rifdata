@@ -48,8 +48,8 @@ export const Header = () => {
               letterSpacing: "0.005em",
             }}
           >
-            <span className="text-[#0a0a0a]">Rif</span>
-            <span className="text-[#7c3aed]">Data</span>
+            <span className="text-[#0B1F33]">Rif</span>
+            <span className="text-[#0B1F33]">Data</span>
           </span>
         </Link>
 
