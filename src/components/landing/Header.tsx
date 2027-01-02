@@ -13,26 +13,14 @@ const navItems = [
 
 export const Header = () => {
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
-  const isHome = location.pathname === "/";
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   // Close mobile menu on route change
   useEffect(() => { setOpen(false); }, [location.pathname]);
 
-  const elevated = scrolled || !isHome;
-
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 bg-[#f5f1ea] transition-all duration-500 ${
-        elevated ? "shadow-[0_8px_30px_-18px_rgba(10,10,10,0.28)]" : ""
-      }`}
+      className="fixed top-0 left-0 right-0 z-50 bg-[#f5f1ea] transition-all duration-500"
     >
       {/* Main Nav Row */}
       <div className="container flex h-16 md:h-20 items-center justify-between gap-4 w-full min-w-0">
