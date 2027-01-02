@@ -30,7 +30,7 @@ export const Header = () => {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 bg-[#f5f1ea] border-b border-[#0a0a0a]/10 transition-all duration-500 ${
+      className={`fixed top-0 left-0 right-0 z-50 bg-[#f5f1ea] transition-all duration-500 ${
         elevated ? "shadow-[0_8px_30px_-18px_rgba(10,10,10,0.28)]" : ""
       }`}
     >
